@@ -674,3 +674,199 @@
     gap: 12px;
   }
 }
+
+/* Grouped Deck List */
+.deck-card-list {
+  list-style: none;
+  padding: 0 !important;
+  margin-top: 18px;
+}
+
+.deck-card-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 16px;
+  margin-bottom: 8px;
+  background: #191c24;
+  border: 1px solid #292d38;
+  border-radius: 8px;
+  color: #e5e7eb;
+}
+
+.card-quantity {
+  color: #b69ae9;
+  font-weight: 700;
+}
+
+/* Deck Card Actions */
+.deck-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.remove-card-button {
+  padding: 7px 12px;
+  border: 1px solid #71313d;
+  border-radius: 6px;
+  background: #291c24;
+  color: #ff7182;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.remove-card-button:hover {
+  background: #71313d;
+  color: white;
+}
+
+/* Disabled Add to Deck Button */
+.mtg-card-info button:disabled {
+  background: #393b44 !important;
+  color: #858b9b;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+/* Commander Selection */
+.commander-section {
+  margin-bottom: 35px;
+  padding: 25px;
+  background: #191c24;
+  border: 1px solid #383344;
+  border-radius: 14px;
+}
+
+.commander-heading h2 {
+  color: #f4f1fa;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.commander-heading > p:last-child {
+  color: #969cab;
+  font-size: 13px;
+}
+
+.commander-empty {
+  margin: 20px 0;
+  padding: 25px;
+  text-align: center;
+  border: 1px dashed #555b69;
+  border-radius: 10px;
+  color: #969cab;
+}
+
+.selected-commander {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 22px 0;
+  padding: 18px;
+  background: #15171e;
+  border-radius: 10px;
+}
+
+.selected-commander img {
+  width: 125px;
+  border-radius: 8px;
+}
+
+.selected-commander h3 {
+  color: #f4f1fa;
+  margin: 8px 0;
+}
+
+.selected-commander p:not(.eyebrow) {
+  color: #969cab;
+  font-size: 13px;
+}
+
+.commander-search {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.commander-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #383d4b;
+  border-radius: 8px;
+  background: #111318;
+  color: white;
+  font: inherit;
+}
+
+.commander-search button,
+.selected-commander button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #7655ad;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-commander-button {
+  margin-top: 15px;
+}
+
+.commander-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+@media (max-width: 600px) {
+  .commander-search {
+    flex-direction: column;
+  }
+
+  .selected-commander {
+    align-items: flex-start;
+  }
+}
+
+/* Dashboard Commander Preview */
+.dashboard-commander {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.dashboard-commander img {
+  width: 90px;
+  border-radius: 7px;
+}
+
+.dashboard-commander p {
+  color: #a5a5b3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.dashboard-commander h3 {
+  color: #f4f1fa;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.deck-status p {
+  margin-top: 5px;
+  font-size: 12px;
+}

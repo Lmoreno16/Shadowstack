@@ -1,7 +1,115 @@
+
 import { useNavigate } from 'react-router';
+
+function getSavedDeck(corner) {
+  try {
+    const cards = JSON.parse(
+      localStorage.getItem(`shadowstack-${corner}`) || '[]'
+    );
+
+    const commander = JSON.parse(
+      localStorage.getItem(`shadowstack-commander-${corner}`) || 'null'
+    );
+
+    return {
+      cards,
+      commander,
+      totalCards: cards.length + (commander ? 1 : 0),
+      hasDeck: cards.length > 0 || commander !== null,
+    };
+  } catch {
+    return {
+      cards: [],
+      commander: null,
+      totalCards: 0,
+      hasDeck: false,
+    };
+  }
+}
 
 function Dashboard() {
   const navigate = useNavigate();
+
+  const redDeck = getSavedDeck('red');
+  const blueDeck = getSavedDeck('blue');
+
+  const totalDecks = [redDeck, blueDeck].filter(
+    (deck) => deck.hasDeck
+  ).length;
+
+  const readyDecks = [redDeck, blueDeck].filter(
+    (deck) => deck.totalCards === 100
+  ).length;
+
+  function renderCorner(deck, color, deckName) {
+    const isRed = color === 'red';
+
+    const imageUrl = deck.commander
+      ? deck.commander.image_uris?.normal ||
+        deck.commander.card_faces?.[0]?.image_uris?.normal
+      : null;
+
+    return (
+      <div className={`arena-corner ${color}-corner`}>
+        <p className="corner-label">
+          {color.toUpperCase()} CORNER
+        </p>
+
+        <h2>{deckName}</h2>
+
+        <div className="corner-status">
+          <span className="status-dot"></span>
+          {deck.hasDeck ? 'Deck loaded' : 'No deck loaded'}
+        </div>
+
+        {deck.hasDeck ? (
+          <div className="deck-status">
+            <span>
+              {deck.totalCards === 100 ? 'READY!' : 'BUILDING'}
+            </span>
+            <p>{deck.totalCards} / 100 cards</p>
+          </div>
+        ) : (
+          <div className="deck-status empty-status">
+            <span>EMPTY</span>
+          </div>
+        )}
+
+        {deck.commander ? (
+          <div className="dashboard-commander">
+            {imageUrl && (
+              <img
+                src={imageUrl}
+                alt={deck.commander.name}
+              />
+            )}
+
+            <div>
+              <p>COMMANDER</p>
+              <h3>{deck.commander.name}</h3>
+            </div>
+          </div>
+        ) : (
+          <p className="corner-description">
+            {deck.hasDeck
+              ? 'Choose a Commander for your deck.'
+              : 'Your contender is waiting.'}
+          </p>
+        )}
+
+        <button
+          className={`build-deck-button ${
+            isRed ? 'red-build-button' : 'blue-build-button'
+          }`}
+          onClick={() =>
+            navigate(`/builder?corner=${color}`)
+          }
+        >
+          {deck.hasDeck ? 'Edit Deck' : '+ Build Deck'}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <main className="dashboard">
@@ -15,59 +123,8 @@ function Dashboard() {
 
       <section className="arena">
         <div className="arena-corners">
-
-          {/* Red Corner */}
-          <div className="arena-corner red-corner">
-            <p className="corner-label">RED CORNER</p>
-            <h2>Deck One</h2>
-
-            <div className="corner-status">
-              <span className="status-dot"></span>
-              No deck loaded
-            </div>
-
-            <div className="deck-status empty-status">
-              <span>EMPTY</span>
-            </div>
-
-            <p className="corner-description">
-              Your first contender is waiting.
-            </p>
-
-            <button
-              className="build-deck-button red-build-button"
-              onClick={() => navigate('/builder?corner=red')}
-            >
-              + Build Deck
-            </button>
-          </div>
-
-          {/* Blue Corner */}
-          <div className="arena-corner blue-corner">
-            <p className="corner-label">BLUE CORNER</p>
-            <h2>Deck Two</h2>
-
-            <div className="corner-status">
-              <span className="status-dot"></span>
-              No deck loaded
-            </div>
-
-            <div className="deck-status empty-status">
-              <span>EMPTY</span>
-            </div>
-
-            <p className="corner-description">
-              Your second contender is waiting.
-            </p>
-
-            <button
-              className="build-deck-button blue-build-button"
-              onClick={() => navigate('/builder?corner=blue')}
-            >
-              + Build Deck
-            </button>
-          </div>
-
+          {renderCorner(redDeck, 'red', 'Deck One')}
+          {renderCorner(blueDeck, 'blue', 'Deck Two')}
         </div>
 
         <div className="boxing-ring">
@@ -88,8 +145,13 @@ function Dashboard() {
           <h2>RING THE BELL</h2>
           <p>Load two ready decks to enter the simulator.</p>
 
-          <button className="bell-button" disabled>
-            Simulator Locked
+          <button
+            className="bell-button"
+            disabled={readyDecks !== 2}
+          >
+            {readyDecks === 2
+              ? 'Enter Simulator'
+              : 'Simulator Locked'}
           </button>
         </div>
       </section>
@@ -97,7 +159,7 @@ function Dashboard() {
       <section className="dashboard-stats">
         <div className="stat-card">
           <h3>My Decks</h3>
-          <p>0</p>
+          <p>{totalDecks}</p>
         </div>
 
         <div className="stat-card">
@@ -107,7 +169,7 @@ function Dashboard() {
 
         <div className="stat-card">
           <h3>Ready Decks</h3>
-          <p>0</p>
+          <p>{readyDecks}</p>
         </div>
       </section>
 
