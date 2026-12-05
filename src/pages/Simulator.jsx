@@ -62,6 +62,12 @@ const [zoneModal, setZoneModal] = useState(null);
 const [redTappedCards, setRedTappedCards] = useState([]);
 const [blueTappedCards, setBlueTappedCards] = useState([]);
 
+const [redCommander, setRedCommander] = useState(redDeck.commander);
+const [blueCommander, setBlueCommander] = useState(blueDeck.commander);
+
+const [redCommanderTax, setRedCommanderTax] = useState(0);
+const [blueCommanderTax, setBlueCommanderTax] = useState(0);
+
 const [redLibrary, setRedLibrary] = useState([]);
 const [blueLibrary, setBlueLibrary] = useState([]);
 
@@ -70,12 +76,104 @@ const [blueMulligans, setBlueMulligans] = useState(0);
 
 const [gameStarted, setGameStarted] = useState(false);
 
+const [redLife, setRedLife] = useState(40);
+const [blueLife, setBlueLife] = useState(40);
+
+const [redCommanderDamage, setRedCommanderDamage] = useState(0);
+const [blueCommanderDamage, setBlueCommanderDamage] = useState(0);
+
+const [redPoison, setRedPoison] = useState(0);
+const [bluePoison, setBluePoison] = useState(0);
+
+
 
   const decksReady =
     redDeck.totalCards === 100 &&
     blueDeck.totalCards === 100;
 
-  
+
+function changeLife(corner, amount) {
+  if (corner === 'red') {
+    setRedLife((life) => life + amount);
+  } else {
+    setBlueLife((life) => life + amount);
+  }
+}
+
+function changeCommanderDamage(corner, amount) {
+  if (corner === 'red') {
+    setRedCommanderDamage((damage) =>
+      Math.max(0, damage + amount)
+    );
+  } else {
+    setBlueCommanderDamage((damage) =>
+      Math.max(0, damage + amount)
+    );
+  }
+}
+
+function changePoison(corner, amount) {
+  if (corner === 'red') {
+    setRedPoison((poison) =>
+      Math.max(0, poison + amount)
+    );
+  } else {
+    setBluePoison((poison) =>
+      Math.max(0, poison + amount)
+    );
+  }
+}
+
+
+function renderPlayerStats(corner) {
+  const isRed = corner === 'red';
+
+  const life = isRed ? redLife : blueLife;
+  const commanderDamage = isRed
+    ? redCommanderDamage
+    : blueCommanderDamage;
+  const poison = isRed ? redPoison : bluePoison;
+
+  return (
+    <div className={`player-stats ${corner}-player-stats`}>
+      <div className="life-total">
+        <div>
+          <span className="stats-label">LIFE</span>
+          <strong>{life}</strong>
+        </div>
+
+        <div className="life-controls">
+          <button onClick={() => changeLife(corner, -5)}>-5</button>
+          <button onClick={() => changeLife(corner, -1)}>-1</button>
+          <button onClick={() => changeLife(corner, 1)}>+1</button>
+          <button onClick={() => changeLife(corner, 5)}>+5</button>
+        </div>
+      </div>
+
+      <div className="counter-controls">
+        <div className="counter-row">
+          <span>Commander Damage</span>
+          <div>
+            <button onClick={() => changeCommanderDamage(corner, -1)}>−</button>
+            <strong>{commanderDamage} / 21</strong>
+            <button onClick={() => changeCommanderDamage(corner, 1)}>+</button>
+          </div>
+        </div>
+
+        <div className="counter-row">
+          <span>Poison Counters</span>
+          <div>
+            <button onClick={() => changePoison(corner, -1)}>−</button>
+            <strong>{poison} / 10</strong>
+            <button onClick={() => changePoison(corner, 1)}>+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+    
 function startGame() {
   if (!decksReady) return;
 
@@ -104,8 +202,13 @@ setBlueGraveyard([]);
 setRedExile([]);
 setBlueExile([]);
 
+setRedCommanderTax(0);
+setBlueCommanderTax(0);
+setRedCommander(redDeck.commander);
+setBlueCommander(blueDeck.commander);
+
 setZoneModal(null);
-  setGraveyardModalCorner(null);
+
 
   setRedTappedCards([]);
   setBlueTappedCards([]);
@@ -178,167 +281,349 @@ function endTurn() {
 }
 
 
-function moveBattlefieldCard(corner, cardIndex, destination) {
+function moveCardBetweenZones(corner, sourceZone, cardIndex, destinationZone) {
+  if (sourceZone === destinationZone) return;
+
   const isRed = corner === 'red';
 
-  const battlefield = isRed ? redBattlefield : blueBattlefield;
-  const card = battlefield[cardIndex];
+  const commanderCard = isRed
+    ? redDeck.commander
+    : blueDeck.commander;
 
-  if (!card) return;
+  const commanderInZone = isRed
+    ? redCommander
+    : blueCommander;
 
-  // Remove the card from the battlefield.
-  if (isRed) {
-    setRedBattlefield((cards) =>
-      cards.filter((_, index) => index !== cardIndex)
-    );
+  const setCommander = isRed
+    ? setRedCommander
+    : setBlueCommander;
 
-    setRedTappedCards((tapped) =>
-      tapped
-        .filter((index) => index !== cardIndex)
-        .map((index) => (index > cardIndex ? index - 1 : index))
-    );
+  const setCommanderTax = isRed
+    ? setRedCommanderTax
+    : setBlueCommanderTax;
+
+  const zones = {
+    battlefield: {
+      cards: isRed ? redBattlefield : blueBattlefield,
+      setter: isRed ? setRedBattlefield : setBlueBattlefield,
+    },
+    hand: {
+      cards: isRed ? redHand : blueHand,
+      setter: isRed ? setRedHand : setBlueHand,
+    },
+    library: {
+      cards: isRed ? redLibrary : blueLibrary,
+      setter: isRed ? setRedLibrary : setBlueLibrary,
+    },
+    graveyard: {
+      cards: isRed ? redGraveyard : blueGraveyard,
+      setter: isRed ? setRedGraveyard : setBlueGraveyard,
+    },
+    exile: {
+      cards: isRed ? redExile : blueExile,
+      setter: isRed ? setRedExile : setBlueExile,
+    },
+  };
+
+  const source = sourceZone === 'commander'
+  ? { cards: commanderInZone ? [commanderInZone] : [] }
+  : zones[sourceZone];
+
+const destination = destinationZone === 'commander'
+  ? null
+  : zones[destinationZone];
+
+ if (!source) return;
+
+if (
+  destinationZone !== 'commander' &&
+  !destination
+) return;
+
+// Only allow actions from the Command Zone during that player's turn.
+if (
+  sourceZone === 'commander' &&
+  corner !== currentTurn
+) return;
+
+const card = source.cards[cardIndex];
+
+if (!card) return;
+
+ // Only the active player can cast their Commander.
+if (
+  sourceZone === 'commander' &&
+  destinationZone === 'battlefield' &&
+  corner !== currentTurn
+) {
+  return;
+}
+
+  // Only allow this player's actual Commander into the Commander zone.
+  if (destinationZone === 'commander') {
+    const isCommander =
+      commanderCard &&
+      card.id === commanderCard.id;
+
+    if (!isCommander) return;
+  }
+
+  // Remove the card from its current zone.
+  if (sourceZone === 'commander') {
+    setCommander(null);
   } else {
-    setBlueBattlefield((cards) =>
+    source.setter((cards) =>
       cards.filter((_, index) => index !== cardIndex)
     );
+  }
 
-    setBlueTappedCards((tapped) =>
+  // Move the card into its destination.
+  if (destinationZone === 'commander') {
+  setCommander(card);
+} else {
+  destination.setter((cards) => [...cards, card]);
+}
+
+  // Casting from the Commander zone adds 2 to Commander tax.
+  if (sourceZone === 'commander' && destinationZone === 'battlefield') {
+    setCommanderTax((tax) => tax + 2);
+  }
+
+  // Keep tapped-card indexes synchronized with the battlefield.
+  if (sourceZone === 'battlefield') {
+    const tappedSetter = isRed
+      ? setRedTappedCards
+      : setBlueTappedCards;
+
+    tappedSetter((tapped) =>
       tapped
         .filter((index) => index !== cardIndex)
         .map((index) => (index > cardIndex ? index - 1 : index))
     );
-  }
-
-  // Move the card to its selected destination.
-  if (destination === 'graveyard') {
-    if (isRed) {
-      setRedGraveyard((cards) => [...cards, card]);
-    } else {
-      setBlueGraveyard((cards) => [...cards, card]);
-    }
-  }
-
-  if (destination === 'exile') {
-    if (isRed) {
-      setRedExile((cards) => [...cards, card]);
-    } else {
-      setBlueExile((cards) => [...cards, card]);
-    }
-  }
-
-  if (destination === 'hand') {
-    if (isRed) {
-      setRedHand((cards) => [...cards, card]);
-    } else {
-      setBlueHand((cards) => [...cards, card]);
-    }
-  }
-
-  if (destination === 'library') {
-    if (isRed) {
-      setRedLibrary((cards) => [...cards, card]);
-    } else {
-      setBlueLibrary((cards) => [...cards, card]);
-    }
   }
 }
 
+
+function renderCardActions(corner, sourceZone, cardIndex) {
+  const isRed = corner === 'red';
+
+  const commanderCard = isRed
+    ? redDeck.commander
+    : blueDeck.commander;
+
+  const sourceCards = {
+    battlefield: isRed ? redBattlefield : blueBattlefield,
+    hand: isRed ? redHand : blueHand,
+    library: isRed ? redLibrary : blueLibrary,
+    graveyard: isRed ? redGraveyard : blueGraveyard,
+    exile: isRed ? redExile : blueExile,
+    commander: [
+      isRed ? redCommander : blueCommander
+    ].filter(Boolean),
+  };
+
+  const card = sourceCards[sourceZone]?.[cardIndex];
+
+  if (!card) return null;
+
+  const isCommander =
+    commanderCard && card.id === commanderCard.id;
+
+  const destinations = sourceZone === 'commander'
+  ? [
+      { value: 'battlefield', label: 'Cast Commander' },
+      { value: 'hand', label: 'Move Commander to Hand' },
+    ]
+  : [
+      { value: 'battlefield', label: 'Move to Battlefield' },
+      { value: 'hand', label: 'Move to Hand' },
+      { value: 'library', label: 'Move to Library (Bottom)' },
+      { value: 'graveyard', label: 'Move to Graveyard' },
+      { value: 'exile', label: 'Move to Exile' },
+      ...(isCommander
+        ? [{ value: 'commander', label: 'Move to Commander Zone' }]
+        : []),
+    ].filter((zone) => zone.value !== sourceZone);
+
+  return (
+    <details
+      className="card-action-menu"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <summary
+        title="Move card to another zone"
+        onClick={(event) => event.stopPropagation()}
+      >
+        *
+      </summary>
+
+      <div className="card-action-options">
+        {destinations.map((destination) => (
+          <button
+            type="button"
+            key={destination.value}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+
+              const menu = event.currentTarget.closest(
+                '.card-action-menu'
+              );
+
+              moveCardBetweenZones(
+                corner,
+                sourceZone,
+                cardIndex,
+                destination.value
+              );
+
+              menu?.removeAttribute('open');
+            }}
+          >
+            {destination.label}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+
 function renderCardZone(corner, zone) {
   const isRed = corner === 'red';
+  const isActivePlayer = corner === currentTurn;
 
   const cards =
     zone === 'graveyard'
       ? isRed ? redGraveyard : blueGraveyard
-      : isRed ? redExile : blueExile;
+      : zone === 'exile'
+        ? isRed ? redExile : blueExile
+        : zone === 'commander'
+          ? [isRed ? redCommander : blueCommander].filter(Boolean)
+          : isRed ? redLibrary : blueLibrary;
 
-  const topCard = cards[cards.length - 1];
+  const topCard = zone === 'library'
+    ? cards[0]
+    : cards[cards.length - 1];
+
+  const zoneLabel = {
+    graveyard: 'Graveyard',
+    exile: 'Exile',
+    library: 'Library',
+    commander: 'Commander',
+  }[zone];
+
+  const commanderTax = isRed
+    ? redCommanderTax
+    : blueCommanderTax;
 
   return (
-    <button
-      className={`card-zone-pile ${corner}-${zone}-pile`}
-      onClick={() => setZoneModal({ corner, zone })}
-    >
-      {topCard && getCardImage(topCard) ? (
-        <img src={getCardImage(topCard)} alt={topCard.name} />
-      ) : (
-        <div className="card-zone-placeholder">
-          <span>{zone.toUpperCase()}</span>
+    <div className="card-zone-container">
+      {zone === 'commander' && commanderTax > 0 && (
+        <div className="commander-tax-indicator">
+          {commanderTax}
         </div>
       )}
 
-      <strong>
-        {zone === 'graveyard' ? 'Graveyard' : 'Exile'}
-      </strong>
+      <div
+  className={`card-zone-pile ${corner}-${zone}-pile ${
+  zone === 'commander' && !isActivePlayer
+    ? 'commander-zone-inactive'
+    : ''
+}`}
+>
+  {zone === 'commander' && (
+  <span className="commander-corner-label">
+    {corner.toUpperCase()} CORNER
+  </span>
+)}
+        {topCard && getCardImage(topCard) ? (
+          <img src={getCardImage(topCard)} alt={topCard.name} />
+        ) : (
+          <div className="card-zone-placeholder">
+            <span>{zone.toUpperCase()}</span>
+          </div>
+        )}
 
-      <span>{cards.length} cards</span>
-    </button>
+        <strong>{zoneLabel}</strong>
+        <span>
+          {zone === 'commander'
+            ? topCard ? '1 card' : 'Empty'
+            : `${cards.length} cards`}
+        </span>
+
+        {zone === 'commander' && topCard && (
+          renderCardActions(corner, 'commander', 0)
+        )}
+      </div>
+    </div>
   );
 }
+
+
 
 
 function renderBattlefield(cards, corner) {
   const tappedCards =
     corner === 'red' ? redTappedCards : blueTappedCards;
 
+  const lands = cards
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => card.type_line?.includes('Land'));
+
+  const permanents = cards
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => !card.type_line?.includes('Land'));
+
+  function renderCards(cardList) {
+    return cardList.map(({ card, index }) => {
+      const isTapped = tappedCards.includes(index);
+
+      return (
+        <div
+          className={`battlefield-card ${isTapped ? 'tapped' : ''}`}
+          key={`${card.id}-${index}`}
+          onClick={() => toggleTap(corner, index)}
+          title={isTapped ? 'Click to untap' : 'Click to tap'}
+        >
+          {getCardImage(card) ? (
+            <img src={getCardImage(card)} alt={card.name} />
+          ) : (
+            <p>{card.name}</p>
+          )}
+
+          <span className="tap-status">
+            {isTapped ? 'TAPPED' : 'UNTAPPED'}
+          </span>
+
+          {renderCardActions(corner, 'battlefield', index)}
+        </div>
+      );
+    });
+  }
+
   return (
     <div className={`battlefield-side ${corner}-battlefield`}>
       <h3>{corner.toUpperCase()} BATTLEFIELD</h3>
 
-      <div className="battlefield-cards">
-        {cards.map((card, index) => {
-          const isTapped = tappedCards.includes(index);
+      <div className="battlefield-zone">
+  <h4>CREATURES & OTHER PERMANENTS ({permanents.length})</h4>
+  <div className="battlefield-zone-cards">
+    {renderCards(permanents)}
+  </div>
+</div>
 
-          return (
-            <div
-              className={`battlefield-card ${
-                isTapped ? 'tapped' : ''
-              }`}
-              key={`${card.id}-${index}`}
-              onClick={() => toggleTap(corner, index)}
-              title={isTapped ? 'Click to untap' : 'Click to tap'}
-            >
-              {getCardImage(card) ? (
-                <img src={getCardImage(card)} alt={card.name} />
-              ) : (
-                <p>{card.name}</p>
-              )}
-
-              <span className="tap-status">
-                {isTapped ? 'TAPPED' : 'UNTAPPED'}
-              </span>
-             <select
-  className="battlefield-zone-select"
-  value=""
-  onClick={(event) => event.stopPropagation()}
-  onChange={(event) => {
-    const destination = event.target.value;
-
-    if (destination) {
-      moveBattlefieldCard(corner, index, destination);
-    }
-  }}
->
-  <option value="" disabled>
-    Move to...
-  </option>
-  <option value="graveyard">Graveyard</option>
-  <option value="exile">Exile</option>
-  <option value="hand">Hand</option>
-  <option value="library">Library</option>
-</select>
-            </div>
-          );
-        })}
-      </div>
-
-      {cards.length === 0 && (
-        <p className="empty-battlefield">
-          No cards played yet.
-        </p>
-      )}
+<div className="battlefield-zone">
+  <h4>LANDS ({lands.length})</h4>
+  <div className="battlefield-zone-cards">
+    {renderCards(lands)}
+  </div>
+</div>
     </div>
   );
 }
+
+
 
 
 function renderZoneModal() {
@@ -350,10 +635,25 @@ function renderZoneModal() {
   const cards =
     zone === 'graveyard'
       ? isRed ? redGraveyard : blueGraveyard
-      : isRed ? redExile : blueExile;
+      : zone === 'exile'
+        ? isRed ? redExile : blueExile
+        : isRed ? redLibrary : blueLibrary;
 
-  const zoneName =
-    zone === 'graveyard' ? 'GRAVEYARD' : 'EXILE';
+  const zoneName = zone.toUpperCase();
+
+  const librarySetter = isRed
+    ? setRedLibrary
+    : setBlueLibrary;
+
+  const displayedCards = zone === 'library'
+    ? cards.map((card, index) => ({
+        card,
+        originalIndex: index,
+      }))
+    : [...cards].reverse().map((card, index) => ({
+        card,
+        originalIndex: cards.length - 1 - index,
+      }));
 
   return (
     <div
@@ -370,20 +670,31 @@ function renderZoneModal() {
             <p>{cards.length} cards</p>
           </div>
 
-          <button
-            className="zone-modal-close"
-            onClick={() => setZoneModal(null)}
-          >
-            ✕
-          </button>
+          <div>
+            {zone === 'library' && (
+              <button
+                className="zone-modal-shuffle"
+                onClick={() => librarySetter(shuffleDeck(cards))}
+              >
+                Shuffle
+              </button>
+            )}
+
+            <button
+              className="zone-modal-close"
+              onClick={() => setZoneModal(null)}
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <div className="zone-modal-cards">
           {cards.length > 0 ? (
-            [...cards].reverse().map((card, index) => (
+            displayedCards.map(({ card, originalIndex }) => (
               <div
                 className="zone-modal-card"
-                key={`${card.id}-${index}`}
+                key={`${card.id}-${originalIndex}`}
               >
                 {getCardImage(card) ? (
                   <img src={getCardImage(card)} alt={card.name} />
@@ -392,6 +703,12 @@ function renderZoneModal() {
                 )}
 
                 <span>{card.name}</span>
+
+                {renderCardActions(
+                  corner,
+                  zone,
+                  originalIndex
+                )}
               </div>
             ))
           ) : (
@@ -532,25 +849,57 @@ function renderHand(hand, corner) {
       </div>
 
       <div className="simulator-hand-cards">
-        {hand.map((card, index) => (
-          <div
-            className="simulator-hand-card playable-card"
-            key={`${card.id}-${index}`}
-            onClick={() => playCard(corner, index)}
-            title={`Play ${card.name}`}
-          >
-            {getCardImage(card) ? (
-              <img src={getCardImage(card)} alt={card.name} />
-            ) : (
-              <p>{card.name}</p>
-            )}
-          </div>
-        ))}
+        
+{hand.map((card, index) => (
+  <div
+    className="simulator-hand-card playable-card"
+    key={`${card.id}-${index}`}
+    onClick={() => playCard(corner, index)}
+    title={`Play ${card.name}`}
+  >
+    {getCardImage(card) ? (
+      <img src={getCardImage(card)} alt={card.name} />
+    ) : (
+      <p>{card.name}</p>
+    )}
+
+    {renderCardActions(corner, 'hand', index)}
+  </div>
+))}
+
       </div>
     </div>
   );
 }
 
+
+function renderPlayerLayout(corner) {
+  const hand = corner === 'red' ? redHand : blueHand;
+  const isActive = corner === currentTurn;
+
+  return (
+    <div
+      className={`player-zone-layout ${corner}-zone-layout ${
+        isActive ? 'active-player-layout' : 'opponent-player-layout'
+      }`}
+    >
+      <div className="player-card-zones right-card-zones">
+  {renderPlayerStats(corner)}
+  {renderCardZone(corner, 'commander')}
+  {renderCardZone(corner, 'library')}
+</div>
+
+      <div className="simulator-hands">
+        {renderHand(hand, corner)}
+      </div>
+
+      <div className="player-card-zones right-card-zones">
+        {renderCardZone(corner, 'library')}
+        {renderCardZone(corner, 'commander')}
+      </div>
+    </div>
+  );
+}
 
   
 return (
@@ -611,47 +960,44 @@ return (
  {renderZoneModal()}
 
 
-  <div className="player-zone-layout blue-zone-layout">
-  <div className="player-card-zones">
-  {renderCardZone('blue', 'graveyard')}
-  {renderCardZone('blue', 'exile')}
-</div>
 
-  <div className="simulator-hands">
-    {renderHand(blueHand, 'blue')}
-  </div>
-</div>
+{/* Opponent's side always appears at the top */}
+{renderPlayerLayout(currentTurn === 'red' ? 'blue' : 'red')}
 
+{/* Battlefield */}
 <section className="boxing-ring">
-  <div className="ring-corner ring-blue">
-  <span>BLUE CORNER</span>
-  {renderBattlefield(blueBattlefield, 'blue')}
-</div>
+  <div className={`ring-corner ${
+    currentTurn === 'red' ? 'ring-blue' : 'ring-red'
+  }`}>
+    
+
+    {currentTurn === 'red'
+      ? renderBattlefield(blueBattlefield, 'blue')
+      : renderBattlefield(redBattlefield, 'red')}
+  </div>
 
   <div className="ring-center">
     <span>VS</span>
   </div>
 
-  <div className="ring-corner ring-red">
-  <span>RED CORNER</span>
-  {renderBattlefield(redBattlefield, 'red')}
-</div>
+  <div className={`ring-corner ${
+    currentTurn === 'red' ? 'ring-red' : 'ring-blue'
+  }`}>
+    
+
+    {currentTurn === 'red'
+      ? renderBattlefield(redBattlefield, 'red')
+      : renderBattlefield(blueBattlefield, 'blue')}
+  </div>
 </section>
 
-<div className="player-zone-layout red-zone-layout">
-  <div className="player-card-zones">
-  {renderCardZone('red', 'graveyard')}
-  {renderCardZone('red', 'exile')}
-</div>
-
-  <div className="simulator-hands">
-    {renderHand(redHand, 'red')}
-  </div>
-</div>
-      </>
-    )}
-    </>
+{/* Active player's side always appears at the bottom */}
+{renderPlayerLayout(currentTurn)}
+</>
+)}
+</>
 );
 }
+
 
 export default Simulator;
