@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -41,8 +40,12 @@ function DeckBuilder() {
   const [commanderResults, setCommanderResults] = useState([]);
   const [commanderLoading, setCommanderLoading] = useState(false);
   const [commanderError, setCommanderError] = useState('');
-
+  
   const [deckMessage, setDeckMessage] = useState('');
+
+  const [deckListText, setDeckListText] = useState('');
+  const [importLoading, setImportLoading] = useState(false);
+  const [importError, setImportError] = useState('');
 
   // Save deck and Commander
   useEffect(() => {
@@ -164,6 +167,154 @@ function DeckBuilder() {
 
     return isBasicLand || allowsUnlimitedCopies;
   }
+
+async function importDeckList(event) {
+  event.preventDefault();
+
+  setImportError('');
+  setDeckMessage('');
+
+  const lines = deckListText
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('//'));
+
+  if (lines.length === 0) {
+    setImportError('Please paste a deck list first.');
+    return;
+  }
+
+  const parsedCards = [];
+
+  for (const line of lines) {
+    const match = line.match(/^(\d+)\s*x?\s+(.+)$/i);
+
+    if (!match) {
+      setImportError(`Could not understand this line: "${line}"`);
+      return;
+    }
+
+    const quantity = Number(match[1]);
+    const name = match[2].trim();
+
+    if (quantity < 1 || !name) {
+      setImportError(`Invalid card entry: "${line}"`);
+      return;
+    }
+
+    parsedCards.push({ quantity, name });
+  }
+
+  setImportLoading(true);
+
+  try {
+    // Combine repeated card names to avoid duplicate lookups.
+    const cardMap = new Map();
+
+    for (const entry of parsedCards) {
+      const key = entry.name.toLowerCase();
+      const existing = cardMap.get(key);
+
+      if (existing) {
+        existing.quantity += entry.quantity;
+      } else {
+        cardMap.set(key, { ...entry });
+      }
+    }
+
+    const entries = Array.from(cardMap.values());
+    const foundCards = [];
+
+    // Scryfall accepts up to 75 card names per request.
+    for (let i = 0; i < entries.length; i += 75) {
+      const batch = entries.slice(i, i + 75);
+
+      const response = await fetch(
+        'https://api.scryfall.com/cards/collection',
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            identifiers: batch.map((entry) => ({
+              name: entry.name,
+            })),
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Scryfall could not process the deck list. Please try again.');
+      }
+
+      const data = await response.json();
+
+      if (data.not_found?.length > 0) {
+        const missingNames = data.not_found
+          .map((card) => card.name)
+          .join(', ');
+
+        throw new Error(`Could not find these cards: ${missingNames}`);
+      }
+
+      foundCards.push(...data.data);
+    }
+
+    const importedCards = [];
+
+    for (const entry of entries) {
+      const card = foundCards.find(
+        (item) => item.name.toLowerCase() === entry.name.toLowerCase()
+      );
+
+      if (!card) {
+        throw new Error(`Could not find card: ${entry.name}`);
+      }
+
+      let quantity = entry.quantity;
+
+      // Keep the selected Commander separate from the regular deck list.
+      if (
+        commander &&
+        card.name.toLowerCase() === commander.name.toLowerCase()
+      ) {
+        quantity -= 1;
+      }
+
+      if (quantity <= 0) continue;
+
+      if (quantity > 1 && !allowsMultipleCopies(card)) {
+        throw new Error(
+          `${card.name} cannot have multiple copies in a Commander deck.`
+        );
+      }
+
+      for (let i = 0; i < quantity; i++) {
+        importedCards.push(card);
+      }
+    }
+
+    const totalCards = importedCards.length + (commander ? 1 : 0);
+
+    if (totalCards > 100) {
+      throw new Error(
+        `This deck contains ${totalCards} cards including the Commander. The limit is 100.`
+      );
+    }
+
+    // Replace the existing regular cards with the imported list.
+    setDeckCards(importedCards);
+    setDeckListText('');
+    setDeckMessage(`Successfully imported ${totalCards} cards including the Commander.`);
+  } catch (error) {
+    setImportError(error.message);
+  } finally {
+    setImportLoading(false);
+  }
+}
+
 
   // Add a card to the deck
   function addCard(card) {
@@ -372,6 +523,33 @@ function DeckBuilder() {
       {deckMessage && (
         <p className="deck-message">{deckMessage}</p>
       )}
+
+<section className="deck-import-section">
+  <h2>Import Deck List</h2>
+  <p>
+    Paste your deck list below, with one card per line.
+    You can use formats like "1 Sol Ring" or "10 Plains".
+    Your selected Commander can be included.
+  </p>
+
+  <form onSubmit={importDeckList}>
+    <textarea
+      value={deckListText}
+      onChange={(event) => setDeckListText(event.target.value)}
+      placeholder={'1 Sol Ring\n10 Plains\n1 Arcane Signet\n...'}
+      rows={8}
+    />
+
+    {importError && (
+      <p className="search-error">{importError}</p>
+    )}
+
+    <button type="submit" disabled={importLoading}>
+      {importLoading ? 'Importing...' : 'Import Deck List'}
+    </button>
+  </form>
+</section>
+
 
       <section className="dashboard-section">
         <h2>Search Cards</h2>

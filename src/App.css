@@ -870,3 +870,645 @@
   margin-top: 5px;
   font-size: 12px;
 }
+
+
+.simulator-hands {
+  margin-top: 35px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+}
+
+
+.simulator-hand {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+.simulator-hand h3 {
+  margin-bottom: 15px;
+}
+
+.simulator-hand-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+}
+
+.simulator-hand-card img {
+  width: 100%;
+  border-radius: 8px;
+  display: block;
+}
+
+/* ShadowStack Boxing Ring */
+
+/* ShadowStack Boxing Ring */
+.boxing-ring {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  margin: 50px auto;
+  padding: 50px;
+  width: calc(100% - 40px);
+max-width: none;
+margin: 30px auto;
+min-height: 650px;
+  box-sizing: border-box;
+  background: #f4f4f4;
+  border: 16px solid #292d3a;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 8px #555b6d,
+    0 15px 35px rgba(0, 0, 0, 0.4);
+  color: #202333;
+}
+
+.ring-corner {
+  position: relative;
+  padding: 35px 28px;
+  border: 5px solid;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.85);
+  min-width: 0;
+box-sizing: border-box;
+}
+
+.ring-blue {
+  border-color: #2465d8;
+  box-shadow: inset 0 0 30px rgba(36, 101, 216, 0.18);
+}
+
+.ring-red {
+  border-color: #d93645;
+  box-shadow: inset 0 0 30px rgba(217, 54, 69, 0.18);
+}
+
+/* Boxing ring ropes */
+.ring-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background: linear-gradient(
+    to bottom,
+    transparent 18%,
+    currentColor 18.5%,
+    currentColor 19.5%,
+    transparent 20%,
+    transparent 48%,
+    currentColor 48.5%,
+    currentColor 49.5%,
+    transparent 50%,
+    transparent 78%,
+    currentColor 78.5%,
+    currentColor 79.5%,
+    transparent 80%
+  );
+}
+
+.ring-blue::before {
+  color: #2465d8;
+}
+
+.ring-red::before {
+  color: #d93645;
+}
+
+/* Corner posts */
+.ring-corner::after {
+  content: "";
+  position: absolute;
+  inset: 0 8px;
+  border-left: 12px solid currentColor;
+  border-right: 12px solid currentColor;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+.ring-blue::after {
+  color: #2465d8;
+}
+
+.ring-red::after {
+  color: #d93645;
+}
+
+.ring-corner > span,
+.battlefield-side {
+  position: relative;
+  z-index: 1;
+}
+
+.ring-corner > span {
+  display: inline-block;
+  margin-bottom: 25px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 16px;
+}
+
+.ring-blue > span {
+  color: #2465d8;
+}
+
+.ring-red > span {
+  color: #d93645;
+}
+
+.ring-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #292d3a;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+.battlefield-side h3 {
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+
+
+.battlefield-cards {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.battlefield-card {
+  flex: 0 0 115px;
+  width: 115px;
+}
+
+
+.battlefield-card img {
+  display: block;
+  width: 100%;
+  border-radius: 7px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.empty-battlefield {
+  color: #737987;
+  font-size: 14px;
+  font-style: italic;
+}
+
+@media (max-width: 700px) {
+  .boxing-ring {
+    grid-template-columns: 1fr;
+    width: 100%;
+    padding: 20px;
+    gap: 20px;
+    min-height: auto;
+  }
+
+  .ring-center {
+    display: none;
+  }
+
+  .ring-corner {
+    padding: 20px;
+  }
+
+  .battlefield-card {
+    width: 85px;
+  }
+}
+
+/* Turn Indicator */
+.game-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 20px 30px;
+}
+
+.turn-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: #292d3a;
+  color: white;
+}
+
+.turn-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.red-turn {
+  border: 2px solid #d93645;
+  color: #ff6875;
+}
+
+.blue-turn {
+  border: 2px solid #2465d8;
+  color: #70a4ff;
+}
+
+.game-toolbar button {
+  cursor: pointer;
+}
+
+/* Active and inactive player hands */
+.inactive-hand .playable-card {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(30%);
+}
+
+.active-hand .playable-card {
+  cursor: pointer;
+  opacity: 1;
+  filter: none;
+}
+
+.playable-card {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.active-hand .playable-card:hover {
+  transform: translateY(-8px);
+}
+
+.hand-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Battlefield Tap and Untap */
+.battlefield-card {
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.25s ease;
+  transform-origin: center center;
+}
+
+.battlefield-card.tapped {
+  transform: rotate(90deg);
+}
+
+.battlefield-card img {
+  display: block;
+  width: 100%;
+  border-radius: 7px;
+}
+
+.tap-status {
+  display: block;
+  text-align: center;
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #30384a;
+  letter-spacing: 1px;
+}
+
+/* Graveyard Zones */
+.graveyard-zone {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 2px dashed #a5a5a5;
+}
+
+.graveyard-zone h3 {
+  font-size: 14px;
+  margin-bottom: 14px;
+  color: #41485a;
+}
+
+.graveyard-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.graveyard-card {
+  width: 65px;
+}
+
+.graveyard-card img {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.empty-graveyard {
+  font-size: 12px;
+  color: #777;
+  font-style: italic;
+}
+
+.graveyard-button {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 3px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+/* Player Card Zones */
+.player-zone-layout {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 12px 20px;
+}
+
+.player-zone-layout .simulator-hands {
+  flex: 1;
+  min-width: 0;
+}
+
+.graveyard-pile {
+  width: 115px;
+  min-width: 115px;
+  min-height: 160px;
+  padding: 8px;
+  border: 2px solid #929292;
+  border-radius: 10px;
+  background: #e9e9ed;
+  color: #30384a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.graveyard-pile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
+}
+
+.graveyard-pile img {
+  width: 85px;
+  border-radius: 6px;
+}
+
+.graveyard-pile strong {
+  font-size: 13px;
+}
+
+.graveyard-pile > span {
+  font-size: 11px;
+}
+
+.graveyard-pile-placeholder {
+  width: 85px;
+  height: 115px;
+  border: 2px dashed #929292;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.red-graveyard-pile {
+  border-color: #c74a4a;
+}
+
+.blue-graveyard-pile {
+  border-color: #3979c9;
+}
+
+/* Zone Popup */
+.zone-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.zone-modal {
+  width: min(900px, 95vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #f5f5f7;
+  color: #202536;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.zone-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 14px;
+}
+
+.zone-modal-header h2 {
+  margin: 0;
+}
+
+.zone-modal-header p {
+  margin: 5px 0 0;
+  color: #666;
+}
+
+.zone-modal-close {
+  border: none;
+  background: #dedee3;
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.zone-modal-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 18px;
+}
+
+.zone-modal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.zone-modal-card img {
+  width: 100%;
+  max-width: 160px;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.empty-zone-message {
+  color: #777;
+  font-style: italic;
+}
+
+@media (max-width: 700px) {
+  .player-zone-layout {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .graveyard-pile {
+    width: 85px;
+    min-width: 85px;
+    min-height: 130px;
+  }
+
+  .graveyard-pile img {
+    width: 65px;
+  }
+
+  .graveyard-pile-placeholder {
+    width: 65px;
+    height: 85px;
+  }
+}
+
+/* Player Card Zones */
+.player-card-zones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.card-zone-pile {
+  width: 105px;
+  min-width: 105px;
+  min-height: 155px;
+  padding: 8px;
+  border: 2px solid #929292;
+  border-radius: 10px;
+  background: #e9e9ed;
+  color: #30384a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-zone-pile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
+}
+
+.card-zone-pile img {
+  width: 78px;
+  border-radius: 6px;
+}
+
+.card-zone-pile strong {
+  font-size: 12px;
+}
+
+.card-zone-pile > span {
+  font-size: 11px;
+}
+
+.card-zone-placeholder {
+  width: 78px;
+  height: 105px;
+  border: 2px dashed #929292;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.red-graveyard-pile,
+.red-exile-pile {
+  border-color: #c74a4a;
+}
+
+.blue-graveyard-pile,
+.blue-exile-pile {
+  border-color: #3979c9;
+}
+
+/* Battlefield Destination Dropdown */
+.battlefield-zone-select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 3px;
+  font-size: 10px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  cursor: pointer;
+  background: white;
+  color: #30384a;
+}
+
+/* Smaller Screens */
+@media (max-width: 700px) {
+  .player-card-zones {
+    gap: 5px;
+  }
+
+  .card-zone-pile {
+    width: 75px;
+    min-width: 75px;
+    min-height: 120px;
+  }
+
+  .card-zone-pile img,
+  .card-zone-placeholder {
+    width: 58px;
+  }
+
+  .card-zone-placeholder {
+    height: 80px;
+  }
+}
